@@ -211,6 +211,8 @@
   .kpi .k { background: var(--surface); border: 1.5px solid var(--line); border-radius: 12px; padding: 10px 12px; box-shadow: var(--card-shadow); }
   .kpi .k span { display: block; font-size: 11.5px; color: var(--ink-soft); }
   .kpi .k b { font-family: 'Fraunces', serif; font-size: 17px; color: var(--brand-dark); }
+  .prod-foto { background: radial-gradient(circle at 50% 35%, #fff7f9, #f7dbe5 80%); border-radius: 12px; margin-bottom: 10px; padding: 8px 10px 4px; line-height: 0; }
+  .prod-foto svg { display: block; }
   .is-hidden { display: none !important; }
 </style>
 </head>
@@ -326,8 +328,7 @@
 
   <section class="panel" id="panel-tambah">
     <div class="card">
-      <h2 class="section-title" id="form-judul" style="margin-bottom:6px;">Barang masuk</h2>
-      <p class="hint" style="text-align:left;margin:0 0 14px;">Catat produk baru beserta harga modal. Pembayaran dicatat di tab Transaksi, bukan di sini.</p>
+      <h2 class="section-title" id="form-judul" style="margin-bottom:14px;">Barang masuk</h2>
       <input type="hidden" id="p-edit-id">
       <div class="field"><label for="p-template">Isi cepat dari daftar (opsional)</label><select id="p-template"><option value="">Pilih produk…</option></select></div>
       <div class="field"><label for="p-nama">Nama produk</label><input id="p-nama" placeholder="Contoh: Blouse Satin Peach"></div>
@@ -339,8 +340,6 @@
         <select id="p-ukuran"><option>S</option><option>M</option><option>L</option><option>XL</option><option selected>All Size</option></select></div>
       <div class="field"><label for="p-kondisi">Kondisi</label>
         <select id="p-kondisi"><option>Seperti baru</option><option>Sangat baik</option><option>Baik</option><option>Layak pakai</option></select></div>
-      <div class="field"><label for="p-foto">Foto produk (opsional)</label>
-        <input id="p-foto" type="file" accept="image/*"><div id="foto-preview" style="margin-top:8px;"></div></div>
       <button class="btn" id="btn-generate">Simpan produk &amp; buat QR</button>
       <button class="btn ghost" id="btn-batal-edit" style="display:none;margin-top:8px;">Batal ubah</button>
       <div id="qr-preview"></div>
@@ -352,20 +351,15 @@
   <section class="panel" id="panel-transaksi">
     <div class="card" id="saldo-box" style="margin-bottom:14px;"></div>
     <div class="card" id="hp-link-card" style="margin-bottom:14px;">
-      <h2 class="section-title" style="margin-bottom:6px;">Scanner HP</h2>
+      <h2 class="section-title" style="margin-bottom:6px;">Scan pakai HP</h2>
       <p class="hint" style="text-align:left;margin:0 0 10px;">Pakai HP hanya untuk scan. Keranjang dan struk tetap muncul di laptop ini.</p>
       <button class="btn" id="btn-hp-link">Hubungkan HP</button>
       <div id="hp-link-info" style="display:none;margin-top:14px;text-align:center;"></div>
     </div>
     <div class="card">
-      <h2 class="section-title" style="margin-bottom:14px;">Pindai QR produk</h2>
-      <button class="btn" id="btn-scan">Nyalakan kamera</button>
-      <label style="display:flex;gap:8px;align-items:center;font-size:13px;margin-top:10px;"><input type="checkbox" id="opsi-banyak" checked> Deteksi banyak QR sekaligus (jika didukung)</label>
-      <p class="hint" id="scan-mode" style="text-align:left;margin:4px 0 0;"></p>
-      <div id="reader" style="display:none; margin-top:14px;"></div>
-      <p class="hint">Perlu izin akses kamera. Kalau kamera tidak bisa dipakai, ketik atau tempel kode produk manual di bawah.</p>
-      <div class="field" style="margin-top:14px;">
-        <label for="manual-code">Atau ketik / tempel kode produk manual</label>
+      <h2 class="section-title" style="margin-bottom:14px;">Produk &amp; keranjang</h2>
+      <div class="field">
+        <label for="manual-code">Ketik / tempel kode produk</label>
         <input id="manual-code" placeholder="Contoh: NT-XXXXXXX" style="text-transform:uppercase;">
         <div id="manual-code-preview" class="hint" style="text-align:left;margin-top:8px;min-height:20px;"></div>
       </div>
@@ -401,16 +395,12 @@
       <button class="btn" id="btn-simpan-toko">Simpan data toko</button>
     </div>
     <div class="card" style="margin-top:14px;">
-      <h2 class="section-title">Pengguna &amp; peran</h2>
+      <h2 class="section-title">Akun</h2>
       <div id="user-list"></div>
-      <div class="field" style="margin-top:12px;"><label for="u-nama">Nama pengguna baru</label><input id="u-nama"></div>
-      <div class="field"><label for="u-pin">PIN (4–8 angka)</label><input id="u-pin" type="password" inputmode="numeric"></div>
-      <div class="field"><label for="u-role">Peran</label><select id="u-role"><option value="kasir">Kasir</option><option value="admin">Admin</option></select></div>
-      <button class="btn" id="btn-tambah-user">Tambah pengguna</button>
     </div>
     <div class="card" style="margin-top:14px;">
       <h2 class="section-title">Ganti PIN saya</h2>
-      <div class="field"><input id="pin-baru" type="password" inputmode="numeric" placeholder="PIN baru (4–8 angka)"></div>
+      <div class="field"><input id="pin-baru" type="password" inputmode="numeric" placeholder="PIN baru (3–8 angka)"></div>
       <button class="btn ghost" id="btn-ganti-pin">Ganti PIN</button>
     </div>
   </section>
@@ -438,7 +428,6 @@ function saveTotalSold() {
 }
 let receipts = [];
 let cart = [];
-let scanner = null;
 const scanSeen = {};
 
 const SEED_PRODUCTS = [
@@ -484,6 +473,163 @@ const ICON_PATHS = {
 const ICON_BG = ['#fbdce6', '#f7bcd3', '#f3a9c4', '#ffe9f0'];
 const PRODUK_INFO = {};
 SEED_PRODUCTS.forEach(p => { PRODUK_INFO[p.nama] = { kategori: p.kategori, tipe: p.tipe }; });
+// ===== Gambar produk: ilustrasi baju/celana sesuai nama produk (jenis, warna, motif) =====
+let _gid = 0;
+function _shade(hex, a) {
+  const n = parseInt(hex.slice(1), 16), f = v => Math.max(0, Math.min(255, Math.round(a >= 0 ? v + (255 - v) * a : v * (1 + a))));
+  return '#' + ((1 << 24) + (f(n >> 16) << 16) + (f((n >> 8) & 255) << 8) + f(n & 255)).toString(16).slice(1);
+}
+const _WARNA = [['dusty pink', '#d4979f'], ['pink', '#e58aa9'], ['peach', '#f5b496'], ['cream', '#efe2c6'], ['krem', '#e8dbc2'], ['mustard', '#d6a21e'], ['camel', '#b98757'], ['linen', '#d9c9a8'], ['denim', '#5f84ad'], ['batik', '#6d4b2e'], ['hitam', '#2a2a2e'], ['putih', '#f4f1ec'], ['merah', '#b53a3a'], ['biru', '#4f77a8'], ['hijau', '#5e8a62'], ['coklat', '#7b5538'], ['abu', '#9a9a9f']];
+const _KHUSUS = [['sabrina', '#7a2f3f'], ['jumpsuit', '#6f7f5e'], ['dress tank', '#3f6f8a'], ['lilit', '#7b5a8c'], ['maxi', '#c07a62'], ['span', '#2f2f36'], ['jogger', '#6b5744'], ['palazzo', '#2f5d62'], ['bulu', '#f1e8df']];
+const _POLA_WARNA = { polkadot: '#2d3a5e', bunga: '#f2e4dc', kotak: '#b23b4a', garis: '#f2efe8', batik: '#6d4b2e', corduroy: '#8b6a4b', denim: '#5f84ad', rajut: '#8a6f5a', motif: '#d9c3a3', rib: '#e9e0d4' };
+const _PALET = ['#c98fa6', '#8fa9c9', '#9fc98f', '#c9b88f', '#9f8fc9', '#c98f8f', '#6f7f5e', '#7a2f3f', '#3f6f8a'];
+function konfigBaju(p) {
+  const n = (p.nama || '').toLowerCase();
+  const has = (...k) => k.some(x => n.includes(x));
+  const ex = {};
+  let tpl;
+  if (has('tank top')) tpl = 'tank';
+  else if (has('crop')) tpl = 'crop';
+  else if (has('turtleneck') && has('dress')) { tpl = 'dress'; ex.lengan = 1; }
+  else if (has('turtleneck')) tpl = 'turtle';
+  else if (has('jumpsuit')) tpl = 'jumpsuit';
+  else if (has('dress')) { tpl = 'dress'; ex.wrap = has('wrap'); ex.tank = has('tank'); ex.sabrina = has('sabrina'); }
+  else if (has('rok')) { tpl = 'rok'; ex.model = has('plisket') ? 'plisket' : has('maxi') ? 'maxi' : has('span') ? 'span' : has('lilit') ? 'lilit' : has('mini') ? 'mini' : 'aline'; }
+  else if (has('culottes', 'kulot')) { tpl = 'celana'; ex.model = 'kulot'; }
+  else if (has('palazzo')) { tpl = 'celana'; ex.model = 'palazzo'; }
+  else if (has('jogger')) { tpl = 'celana'; ex.model = 'jogger'; }
+  else if (has('celana')) { tpl = 'celana'; ex.model = 'lebar'; }
+  else if (has('cardigan')) { tpl = 'cardigan'; ex.bulu = has('bulu'); }
+  else if (has('blazer')) tpl = 'blazer';
+  else if (has('kimono')) tpl = 'kimono';
+  else if (has('vest')) tpl = 'vest';
+  else if (has('coat')) tpl = 'coat';
+  else if (has('kemeja')) { tpl = 'kemeja'; ex.boxy = has('boxy'); }
+  else if (has('blouse')) { tpl = 'blouse'; ex.ruffle = has('ruffle'); }
+  else if (has('kaos', 'tee')) tpl = 'tee';
+  else tpl = { Atasan: 'tee', Bawahan: 'celana', Outer: 'blazer', Dress: 'dress' }[p.kategori] || 'tee';
+  if (tpl === 'celana' && !ex.model) ex.model = 'lebar';
+  const pola = has('polkadot') ? 'polkadot' : has('kotak') ? 'kotak' : has('garis') ? 'garis' : has('floral', 'bunga') ? 'bunga' : has('batik') ? 'batik' : has('corduroy') ? 'corduroy' : has('rib') ? 'rib' : has('rajut', 'knit') ? 'rajut' : has('denim') ? 'denim' : has('motif') ? 'motif' : 'polos';
+  let warna = null;
+  for (const [k, v] of _WARNA) { if (n.includes(k) && !(k === 'denim' && pola !== 'denim')) { warna = v; break; } }
+  if (!warna) { for (const [k, v] of _KHUSUS) { if (n.includes(k)) { warna = v; break; } } }
+  if (!warna && _POLA_WARNA[pola]) warna = _POLA_WARNA[pola];
+  if (!warna) { let h = 0; for (const ch of n) h = (h * 31 + ch.charCodeAt(0)) >>> 0; warna = _PALET[h % _PALET.length]; }
+  if (pola === 'denim' && n.includes('denim')) warna = _POLA_WARNA.denim;
+  return { tpl, ex, pola, warna, satin: has('satin') };
+}
+function _poladef(pola, id) {
+  const P = (w, h, body) => `<pattern id="${id}" width="${w}" height="${h}" patternUnits="userSpaceOnUse">${body}</pattern>`;
+  switch (pola) {
+    case 'polkadot': return P(16, 16, '<circle cx="4" cy="4" r="2.3" fill="#fff"/><circle cx="12" cy="12" r="2.3" fill="#fff"/>');
+    case 'kotak': return P(20, 20, '<rect width="20" height="6" fill="#000" opacity=".3"/><rect width="6" height="20" fill="#000" opacity=".3"/><path d="M0 13H20M13 0V20" stroke="#fff" stroke-opacity=".4" stroke-width="1"/>');
+    case 'garis': return P(12, 12, '<rect width="5" height="12" fill="#2d3a5e" opacity=".9"/>');
+    case 'bunga': return P(30, 30, '<g fill="#e58aa9"><circle cx="8" cy="5" r="3.2"/><circle cx="12.5" cy="8.5" r="3.2"/><circle cx="10.8" cy="13.6" r="3.2"/><circle cx="5.2" cy="13.6" r="3.2"/><circle cx="3.5" cy="8.5" r="3.2"/></g><circle cx="8" cy="9.5" r="1.7" fill="#f6c453"/><g fill="#e58aa9" opacity=".85"><circle cx="23" cy="21" r="2.4"/><circle cx="26.2" cy="23.5" r="2.4"/><circle cx="25" cy="27.2" r="2.4"/><circle cx="21" cy="27.2" r="2.4"/><circle cx="19.8" cy="23.5" r="2.4"/></g><circle cx="23" cy="24.5" r="1.3" fill="#f6c453"/><ellipse cx="20" cy="9" rx="4" ry="1.8" fill="#6f9a6a" transform="rotate(-30 20 9)"/><ellipse cx="9" cy="24" rx="4" ry="1.8" fill="#6f9a6a" transform="rotate(25 9 24)"/>');
+    case 'batik': return P(24, 24, '<g fill="none" stroke="#e0bf7a" stroke-width="1.2"><circle cx="6" cy="6" r="5"/><circle cx="18" cy="6" r="5"/><circle cx="6" cy="18" r="5"/><circle cx="18" cy="18" r="5"/><circle cx="12" cy="12" r="4"/></g><g fill="#e0bf7a"><circle cx="6" cy="6" r="1.2"/><circle cx="18" cy="6" r="1.2"/><circle cx="6" cy="18" r="1.2"/><circle cx="18" cy="18" r="1.2"/><circle cx="12" cy="12" r="1.4"/></g>');
+    case 'corduroy': return P(5, 5, '<rect width="2.4" height="5" fill="#000" opacity=".17"/>');
+    case 'denim': return P(4, 4, '<path d="M0 4L4 0" stroke="#fff" stroke-opacity=".2" stroke-width="1"/><path d="M0 0L4 4" stroke="#000" stroke-opacity=".1" stroke-width=".8"/>');
+    case 'rajut': return P(8, 8, '<path d="M1 1L4 6L7 1" fill="none" stroke="#000" stroke-opacity=".22" stroke-width="1.1"/><path d="M1 2L4 7L7 2" fill="none" stroke="#fff" stroke-opacity=".18" stroke-width=".8"/>');
+    case 'rib': return P(6, 6, '<rect width="2" height="6" fill="#000" opacity=".13"/>');
+    case 'motif': return P(30, 30, '<path d="M5 22L15 6L25 22Z" fill="#b4552d" opacity=".55"/><circle cx="24" cy="7" r="3.5" fill="#2f5d62" opacity=".6"/><circle cx="6" cy="7" r="2" fill="#d9a441" opacity=".75"/>');
+  }
+  return '';
+}
+const _TPL = {
+  tee: (c, h) => ({ main: 'M68 34 Q100 52 132 34 L168 56 L152 94 L145 86 L146 198 L54 198 L55 86 L48 94 L32 56 Z', extra: '',
+    det: h.st('M68 34 Q100 52 132 34', 2.2, .45) + h.st('M72 38 Q100 58 128 38', 1, .25) + h.st('M55 86 L45 58') + h.st('M145 86 L155 58') + h.st('M56 190 L144 190', 1, .35) + h.hl('M80 110 Q86 150 78 188') }),
+  tank: (c, h) => ({ main: 'M74 30 L86 30 L90 60 Q100 70 110 60 L114 30 L126 30 L140 78 L136 92 L146 198 L54 198 L64 92 L60 78 Z', extra: '',
+    det: h.st('M90 60 Q100 70 110 60', 1.6, .4) + h.st('M56 190 L144 190', 1, .35) + h.hl('M80 110 Q84 150 78 188') + h.st('M120 100 Q116 150 122 188', 1.2, .15) }),
+  crop: (c, h) => ({ main: 'M70 34 Q100 54 130 34 L164 54 L150 84 L144 78 L146 140 L54 140 L56 78 L50 84 L36 54 Z', extra: '',
+    det: h.st('M70 34 Q100 54 130 34', 2, .45) + h.st('M56 132 L144 132', 1, .35) + h.st('M56 78 L46 56') + h.st('M144 78 L154 56') + h.hl('M80 90 Q84 115 78 130') }),
+  blouse: (c, h) => {
+    const e = c.ex.ruffle ? `<path d="M52 188 ${'q6 14 12 0 '.repeat(8)}L148 188 Z" fill="${h.lt}" stroke="${h.dk}" stroke-opacity=".3" stroke-width=".8"/><path d="M18 126 q6 12 14 4 q6 12 14 2 L44 140 L18 132 Z M182 126 q-6 12 -14 4 q-6 12 -14 2 L156 140 L182 132 Z" fill="${h.lt}" stroke="${h.dk}" stroke-opacity=".3" stroke-width=".8"/>` : '';
+    return { main: 'M70 36 Q100 54 130 36 L156 50 L182 132 L158 140 L146 100 L148 196 L52 196 L54 100 L42 140 L18 132 L44 50 Z', extra: e,
+      det: h.st('M70 36 L100 72 L130 36', 1.4, .4) + h.st('M100 72 L100 196', 1, .3) + [92, 116, 140, 164, 186].map(y => h.btn(100, y)).join('') + h.st('M20 120 L46 130', 1, .35) + h.st('M180 120 L154 130', 1, .35) + h.hl('M70 110 Q64 150 66 190') };
+  },
+  kemeja: (c, h) => {
+    const w = c.ex.boxy ? 'M64 36 L100 46 L136 36 L162 50 L190 122 L166 130 L154 94 L156 188 L44 188 L46 94 L34 130 L10 122 L38 50 Z' : 'M68 36 L100 46 L132 36 L158 50 L184 128 L160 136 L148 98 L150 196 L50 196 L52 98 L40 136 L16 128 L42 50 Z';
+    const e = `<path d="M68 36 L86 34 L100 62 L84 70 Z M132 36 L114 34 L100 62 L116 70 Z" fill="${h.lt}" stroke="${h.dk}" stroke-opacity=".4" stroke-width="1"/>`;
+    return { main: w, extra: e, det: h.st('M100 62 L100 196', 1, .3) + [86, 110, 134, 158, 180].map(y => h.btn(100, y)).join('') + h.st('M110 100 h22 v24 h-22 z', 1, .35) + h.st('M20 114 L44 124', 1, .35) + h.st('M180 114 L156 124', 1, .35) + h.hl('M64 110 Q60 150 62 186') };
+  },
+  turtle: (c, h) => ({ main: 'M72 44 L128 44 L158 56 L182 134 L158 142 L148 104 L148 198 L52 198 L52 104 L42 142 L18 134 L42 56 Z M80 20 L120 20 L124 50 Q100 60 76 50 Z', extra: '',
+    det: h.st('M79 27 L121 27', 1, .3) + h.st('M78 34 L122 34', 1, .3) + h.st('M77 41 L123 41', 1, .3) + h.st('M52 190 L148 190', 1.6, .35) + h.st('M20 126 L44 136', 1.6, .35) + h.st('M180 126 L156 136', 1.6, .35) + h.hl('M70 110 Q64 150 66 188') }),
+  dress: (c, h) => {
+    const e = c.ex; let main, det = h.st('M72 92 Q100 100 128 92', 1.2, .35) + h.st('M86 100 L66 214', 1, .22) + h.st('M100 102 L100 222', 1, .18) + h.hl('M114 100 L134 214'), extra = '';
+    if (e.lengan) { main = 'M76 40 L124 40 L130 92 L170 216 Q100 228 30 216 L70 92 Z M78 38 L50 54 L26 142 L50 148 L72 98 Z M122 38 L150 54 L174 142 L150 148 L128 98 Z M82 16 L118 16 L122 44 Q100 54 78 44 Z'; det += h.st('M81 23 L119 23', 1, .3) + h.st('M80 30 L120 30', 1, .3) + h.st('M79 37 L121 37', 1, .3) + h.st('M28 134 L52 140', 1.4, .35) + h.st('M172 134 L148 140', 1.4, .35); }
+    else if (e.sabrina) { main = 'M56 50 Q100 66 144 50 L152 98 L172 216 Q100 228 28 216 L48 98 Z M56 50 L34 70 L44 100 L58 86 Z M144 50 L166 70 L156 100 L142 86 Z'; det += h.st('M56 50 Q100 66 144 50', 1.8, .4); }
+    else if (e.wrap) { main = 'M74 26 L100 80 L126 26 L132 92 L170 216 Q100 228 30 216 L68 92 Z M74 26 L50 44 L44 84 L66 78 Z M126 26 L150 44 L156 84 L134 78 Z'; det += h.st('M74 26 L132 96', 1.4, .4) + h.st('M126 26 L100 80', 1.4, .35) + h.st('M132 96 q18 -10 24 4 q-16 12 -24 -4', 1.6, .45) + h.st('M132 96 L150 122 M132 96 L142 126', 1.4, .4); }
+    else if (e.tank) { main = 'M76 22 L86 22 L90 56 Q100 66 110 56 L114 22 L124 22 L134 90 L140 204 Q100 212 60 204 L66 90 Z'; det += h.st('M90 56 Q100 66 110 56', 1.4, .4); }
+    else { main = 'M78 22 L88 22 L92 58 Q100 68 108 58 L112 22 L122 22 L128 90 L170 216 Q100 228 30 216 L72 90 Z'; det += h.st('M92 58 Q100 68 108 58', 1.4, .4); }
+    return { main, extra, det };
+  },
+  jumpsuit: (c, h) => ({ main: 'M78 22 L88 22 L92 56 Q100 66 108 56 L112 22 L122 22 L128 80 L126 98 L158 220 L108 220 L100 132 L92 220 L42 220 L74 98 L72 80 Z',
+    extra: `<path d="M73 92 L127 92 L126 104 L74 104 Z" fill="${h.dk}" fill-opacity=".35"/>`,
+    det: h.st('M92 56 Q100 66 108 56', 1.4, .4) + h.st('M100 106 L100 132', 1, .35) + h.hl('M66 130 L56 214') + h.st('M134 130 L144 214', 1, .18) + h.btn(100, 98, 2.2) }),
+  rok: (c, h) => {
+    const m = c.ex.model; let main, det = '';
+    const band = (x0, x1) => `<path d="M${x0} 36 L${x1} 36 L${x1 + 1} 50 L${x0 - 1} 50 Z" fill="${h.dk}" fill-opacity=".3"/>`;
+    if (m === 'plisket') { main = 'M62 36 L138 36 L172 204 Q100 218 28 204 Z'; for (let i = 0; i <= 12; i++) { const a = (62 + i * 76 / 12).toFixed(1), b = (28 + i * 12).toFixed(1); det += i % 2 ? h.hl(`M${a} 50 L${b} 208`, 1, .3) : h.st(`M${a} 50 L${b} 208`, 1, .22); } }
+    else if (m === 'maxi') { main = 'M62 36 L138 36 L182 214 Q100 232 18 214 Z'; det = h.st('M80 52 Q70 140 52 216', 1, .22) + h.st('M100 52 Q100 150 100 224', 1, .18) + h.hl('M120 52 Q130 140 150 216'); }
+    else if (m === 'span') { main = 'M64 36 L136 36 L143 172 L57 172 Z'; det = h.st('M100 172 L100 132', 1.2, .4) + h.st('M82 50 L84 80', 1, .3) + h.st('M118 50 L116 80', 1, .3) + h.st('M58 164 L142 164', 1, .3) + h.hl('M72 60 Q70 120 66 168'); }
+    else if (m === 'lilit') { main = 'M60 36 L140 36 L162 194 Q100 210 38 194 Z'; det = h.st('M64 40 Q104 100 150 198', 1.6, .45) + h.st('M60 36 Q100 110 120 200', 1, .2) + h.st('M72 44 q-16 -8 -22 4 q14 10 22 -4', 1.6, .45) + h.st('M72 44 L58 70 M72 44 L66 74', 1.3, .4); }
+    else if (m === 'mini') { main = 'M62 36 L138 36 L156 134 Q100 146 44 134 Z'; det = h.st('M66 54 Q78 60 80 80', 1, .25) + h.st('M134 54 Q122 60 120 80', 1, .25) + h.hl('M76 64 Q72 100 66 128'); }
+    else { main = 'M62 36 L138 36 L162 168 Q100 182 38 168 Z'; det = h.st('M66 54 Q78 60 80 82', 1, .3) + h.st('M134 54 Q122 60 120 82', 1, .3) + `<path d="M40 160 Q100 174 160 160" fill="none" stroke="${h.dk}" stroke-opacity=".4" stroke-width="1" stroke-dasharray="3 2"/>` + h.hl('M76 70 Q72 120 64 160'); }
+    return { main, extra: band(62, 138), det: det + h.st('M62 50 L138 50', 1, .3) + h.btn(100, 43, 2.2) };
+  },
+  celana: (c, h) => {
+    const m = c.ex.model; let main, extra = `<path d="M60 28 L140 28 L141 42 L59 42 Z" fill="${h.dk}" fill-opacity=".3"/>`, det = '';
+    if (m === 'kulot') main = 'M60 28 L140 28 L150 76 L172 160 L108 160 L100 98 L92 160 L28 160 L50 76 Z';
+    else if (m === 'palazzo') main = 'M60 28 L140 28 L150 80 L186 214 L110 214 L100 100 L90 214 L14 214 L50 80 Z';
+    else if (m === 'jogger') { main = 'M62 28 L138 28 L148 72 L138 190 L110 190 L100 100 L90 190 L62 190 L52 72 Z'; extra += `<path d="M62 182 L90 182 L90 196 L62 196 Z M110 182 L138 182 L138 196 L110 196 Z" fill="${h.dk}" fill-opacity=".35"/>`; det += h.st('M92 42 q-6 12 -8 22 M108 42 q6 12 8 22', 1.4, .45); }
+    else main = 'M60 28 L140 28 L148 76 L170 212 L108 212 L100 96 L92 212 L30 212 L52 76 Z';
+    det += h.st('M100 42 L100 98', 1, .3) + h.st('M62 46 Q76 54 78 78', 1, .3) + h.st('M138 46 Q124 54 122 78', 1, .3) + h.hl('M66 100 L62 204') + h.st('M134 100 L138 204', 1, .15) + h.btn(100, 35, 2.4);
+    return { main, extra, det };
+  },
+  cardigan: (c, h) => {
+    const bulu = c.ex.bulu;
+    const main = bulu ? 'M70 38 Q100 50 130 38 L156 52 L180 120 L156 128 L146 96 L148 156 L52 156 L54 96 L44 128 L20 120 L44 52 Z' : 'M70 38 Q100 50 130 38 L156 52 L182 134 L158 142 L146 102 L148 196 L52 196 L54 102 L42 142 L18 134 L44 52 Z';
+    const yb = bulu ? 156 : 196;
+    const extra = `<path d="M88 42 L96 ${yb} L104 ${yb} L112 42 Q100 56 88 42 Z" fill="#f1ece6" stroke="${h.dk}" stroke-opacity=".3" stroke-width=".8"/>`;
+    return { main, extra, det: h.st(`M95 50 L93 ${yb}`, 2.4, .35) + h.st(`M105 50 L107 ${yb}`, 2.4, .35) + [78, 102, 126, 150].filter(y => y < yb - 6).map(y => h.btn(94, y, 2.2)).join('') + h.st(`M52 ${yb - 8} L148 ${yb - 8}`, 1.6, .35) + h.st(bulu ? 'M22 112 L46 120' : 'M20 126 L44 136', 1.6, .35) + h.st(bulu ? 'M178 112 L154 120' : 'M180 126 L156 136', 1.6, .35) };
+  },
+  blazer: (c, h) => ({ main: 'M66 34 L92 28 L100 54 L108 28 L134 34 L160 50 L176 142 L152 150 L148 100 L150 204 L50 204 L52 100 L48 150 L24 142 L40 50 Z',
+    extra: `<path d="M92 28 L100 54 L90 104 L70 66 L82 38 Z M108 28 L100 54 L110 104 L130 66 L118 38 Z" fill="${h.lt}" stroke="${h.dk}" stroke-opacity=".4" stroke-width="1"/>`,
+    det: h.st('M100 104 L100 204', 1, .3) + h.btn(100, 122) + h.btn(100, 152) + h.st('M62 156 L86 156', 1.6, .4) + h.st('M114 156 L138 156', 1.6, .4) + h.st('M30 132 L52 140', 1, .3) + h.st('M170 132 L148 140', 1, .3) + h.hl('M62 110 Q58 150 60 196') }),
+  kimono: (c, h) => ({ main: 'M70 28 L100 38 L130 28 L186 62 L190 150 L152 150 L150 216 L50 216 L48 150 L10 150 L14 62 Z', extra: '',
+    det: h.st('M70 28 L96 216', 4, .4) + h.st('M130 28 L104 216', 4, .4) + h.st('M14 62 L10 150', 1.4, .35) + h.st('M186 62 L190 150', 1.4, .35) + h.st('M50 208 L150 208', 1, .3) + h.hl('M60 70 Q56 140 58 200') }),
+  vest: (c, h) => ({ main: 'M72 34 L92 28 L100 54 L108 28 L128 34 L146 64 L140 86 L144 176 L56 176 L60 86 L54 64 Z', extra: '',
+    det: h.st('M92 28 L100 54 L108 28', 1.4, .4) + h.st('M100 54 L100 176', 1, .3) + [74, 100, 126, 152].map(y => h.btn(100, y, 2.4)).join('') + h.st('M62 70 h20 v18 h-20 z', 1, .35) + h.st('M118 70 h20 v18 h-20 z', 1, .35) + h.st('M62 132 L86 136', 1.4, .35) + h.st('M138 132 L114 136', 1.4, .35) + h.st('M60 86 Q100 100 140 86', 1, .3) }),
+  coat: (c, h) => ({ main: 'M66 30 L92 24 L100 52 L108 24 L134 30 L162 50 L180 150 L156 158 L150 108 L152 218 L48 218 L50 108 L44 158 L20 150 L38 50 Z',
+    extra: `<path d="M92 24 L100 52 L88 112 L68 64 L80 34 Z M108 24 L100 52 L112 112 L132 64 L120 34 Z" fill="${h.lt}" stroke="${h.dk}" stroke-opacity=".4" stroke-width="1"/><path d="M50 122 L150 122 L150 132 L50 132 Z" fill="${h.dk}" fill-opacity=".3"/>`,
+    det: h.st('M100 112 L100 218', 1, .3) + [86, 114].flatMap(x => [100, 150, 188].map(y => h.btn(x, y, 2.6))).join('') + h.st('M60 160 L84 160', 1.6, .4) + h.st('M116 160 L140 160', 1.6, .4) + h.hl('M62 120 Q58 170 60 212') }),
+};
+function gambarBaju(p) {
+  const c = konfigBaju(p), u = 'g' + (++_gid), base = c.warna;
+  const n = parseInt(base.slice(1), 16), lum = .299 * (n >> 16) + .587 * ((n >> 8) & 255) + .114 * (n & 255);
+  const h = {
+    base, dk: _shade(base, -.5), lt: _shade(base, lum < 110 ? .22 : .32),
+    st: (d, w = 1, o = .3) => `<path d="${d}" fill="none" stroke="${_shade(base, -.6)}" stroke-width="${w}" stroke-opacity="${o}" stroke-linecap="round" stroke-linejoin="round"/>`,
+    hl: (d, w = 1.2, o = .35) => `<path d="${d}" fill="none" stroke="#fff" stroke-width="${w}" stroke-opacity="${o}" stroke-linecap="round"/>`,
+    btn: (x, y, r = 2.4) => `<circle cx="${x}" cy="${y}" r="${r}" fill="${lum < 110 ? '#e8e2d6' : _shade(base, -.55)}" stroke="#fff" stroke-opacity=".55" stroke-width=".6"/>`,
+  };
+  const T = (_TPL[c.tpl] || _TPL.tee)(c, h);
+  const pd = c.pola !== 'polos' ? _poladef(c.pola, u + 'p') : '';
+  const sheen = c.satin ? '<path d="M30 30 L78 18 L118 40 L60 240 L20 240 Z" fill="#fff" opacity=".2"/><path d="M110 30 L130 28 L150 60 L120 240 L100 240 Z" fill="#fff" opacity=".13"/>' : '';
+  return `<svg viewBox="0 0 200 240" width="100%" role="img" aria-label="${escapeHtml(p.nama)}" xmlns="http://www.w3.org/2000/svg">
+  <defs>
+    <linearGradient id="${u}b" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="${_shade(base, .14)}"/><stop offset="1" stop-color="${_shade(base, -.14)}"/></linearGradient>
+    <linearGradient id="${u}s" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#fff" stop-opacity=".26"/><stop offset=".42" stop-color="#fff" stop-opacity="0"/><stop offset="1" stop-color="#000" stop-opacity=".24"/></linearGradient>
+    <clipPath id="${u}c"><path d="${T.main}"/></clipPath>${pd}
+  </defs>
+  <ellipse cx="100" cy="232" rx="64" ry="6" fill="#000" opacity=".13"/>
+  <g clip-path="url(#${u}c)"><rect width="200" height="240" fill="url(#${u}b)"/>${pd ? `<rect width="200" height="240" fill="url(#${u}p)"/>` : ''}<rect width="200" height="240" fill="url(#${u}s)"/>${sheen}</g>
+  ${T.extra}
+  <path d="${T.main}" fill="none" stroke="${_shade(base, -.6)}" stroke-opacity=".55" stroke-width="1.2" stroke-linejoin="round"/>
+  ${c.ex.bulu ? `<path d="${T.main}" fill="none" stroke="${h.lt}" stroke-width="3.6" stroke-dasharray="1.5 2.6" stroke-linecap="round" stroke-opacity=".95"/>` : ''}
+  ${T.det}
+</svg>`;
+}
+
 function productIconSVG(tipe, idx) {
   const d = ICON_PATHS[tipe] || ICON_PATHS.shirt;
   const bg = ICON_BG[idx % ICON_BG.length];
@@ -601,14 +747,11 @@ function renderKatalog() {
     return;
   }
   grid.innerHTML = list.slice().reverse().map((p, idx) => {
-    const thumb = (p.foto && p.foto.indexOf('data:image/') === 0)
-      ? `<img src="${p.foto}" alt="" style="width:56px;height:56px;border-radius:12px;object-fit:cover;flex:none;">`
-      : productIconSVG(p.tipe, idx);
     const dp = p.status === 'Dipesan';
     return `
     <div class="prod">
+      <div class="prod-foto">${gambarBaju(p)}</div>
       <div class="prod-top">
-        ${thumb}
         <div>
           <p class="name">${escapeHtml(p.nama)}</p>
           <p class="price" style="font-size:15px;">${formatRupiah(p.harga)}</p>
@@ -938,7 +1081,6 @@ function escapeHtml(s) {
 
 // Barang masuk: simpan / ubah produk + buat QR
 let lastGeneratedId = null;
-let formFoto = '';
 (function isiTemplate() {
   const sel = document.getElementById('p-template');
   SEED_PRODUCTS.forEach((sp, i) => {
@@ -957,42 +1099,15 @@ document.getElementById('p-template').addEventListener('change', function () {
   document.getElementById('p-kategori').value = sp.kategori;
   document.getElementById('p-kondisi').value = sp.kondisi;
 });
-function kecilkanFoto(file, maxSide) {
-  return new Promise((resolve, reject) => {
-    const img = new Image();
-    const url = URL.createObjectURL(file);
-    img.onload = () => {
-      const k = Math.min(1, maxSide / Math.max(img.width, img.height));
-      const c = document.createElement('canvas');
-      c.width = Math.round(img.width * k);
-      c.height = Math.round(img.height * k);
-      c.getContext('2d').drawImage(img, 0, 0, c.width, c.height);
-      URL.revokeObjectURL(url);
-      resolve(c.toDataURL('image/jpeg', 0.72));
-    };
-    img.onerror = () => { URL.revokeObjectURL(url); reject(); };
-    img.src = url;
-  });
-}
-document.getElementById('p-foto').addEventListener('change', async function () {
-  const f = this.files && this.files[0];
-  if (!f) return;
-  try {
-    formFoto = await kecilkanFoto(f, 420);
-    document.getElementById('foto-preview').innerHTML = `<img src="${formFoto}" alt="" style="width:96px;height:96px;object-fit:cover;border-radius:12px;">`;
-  } catch (e) { showToast('Foto tidak bisa dibaca'); }
-});
 function resetFormProduk() {
-  ['p-edit-id', 'p-nama', 'p-harga', 'p-modal', 'p-foto'].forEach(id => { document.getElementById(id).value = ''; });
+  ['p-edit-id', 'p-nama', 'p-harga', 'p-modal'].forEach(id => { document.getElementById(id).value = ''; });
   document.getElementById('p-template').value = '';
   document.getElementById('p-kategori').value = '';
   document.getElementById('p-ukuran').value = 'All Size';
   document.getElementById('p-kondisi').value = 'Seperti baru';
-  document.getElementById('foto-preview').innerHTML = '';
   document.getElementById('btn-batal-edit').style.display = 'none';
   document.getElementById('btn-generate').textContent = 'Simpan produk & buat QR';
   document.getElementById('form-judul').textContent = 'Barang masuk';
-  formFoto = '';
 }
 document.getElementById('btn-batal-edit').addEventListener('click', resetFormProduk);
 function editProduk(id) {
@@ -1008,7 +1123,6 @@ function editProduk(id) {
   document.getElementById('p-kategori').value = p.kategori;
   document.getElementById('p-ukuran').value = p.ukuran || 'All Size';
   document.getElementById('p-kondisi').value = p.kondisi;
-  if (p.foto) document.getElementById('foto-preview').innerHTML = `<img src="${p.foto}" alt="" style="width:96px;height:96px;object-fit:cover;border-radius:12px;">`;
   document.getElementById('btn-batal-edit').style.display = 'block';
   document.getElementById('btn-generate').textContent = 'Simpan perubahan';
   document.getElementById('form-judul').textContent = 'Ubah produk';
@@ -1033,11 +1147,10 @@ document.getElementById('btn-generate').addEventListener('click', () => {
     const pr = products.find(x => x.id === editId);
     if (!pr) { showToast('Produk tidak ditemukan'); return; }
     Object.assign(pr, { nama, harga, modal, modalPerkiraan: false, kategori, ukuran, kondisi, tipe });
-    if (formFoto) pr.foto = formFoto;
     id = editId;
   } else {
     id = genId();
-    products.push({ id, nama, harga, modal, kategori, ukuran, kondisi, tipe, foto: formFoto, status: 'Tersedia', createdAt: Date.now() });
+    products.push({ id, nama, harga, modal, kategori, ukuran, kondisi, tipe, status: 'Tersedia', createdAt: Date.now() });
   }
   saveProducts();
   lastGeneratedId = id;
@@ -1130,28 +1243,6 @@ async function mulaiScanner(readerId, onKode, banyak) {
   sc.mode = 'satu';
   return sc;
 }
-document.getElementById('btn-scan').addEventListener('click', async () => {
-  const btn = document.getElementById('btn-scan');
-  if (scanner) { stopScan(); return; }
-  document.getElementById('reader').style.display = 'block';
-  btn.textContent = 'Matikan kamera';
-  try {
-    scanner = await mulaiScanner('reader', onScanSuccess, document.getElementById('opsi-banyak').checked);
-    document.getElementById('scan-mode').textContent = scanner.mode === 'banyak'
-      ? 'Mode banyak QR sekaligus: arahkan ke beberapa label, semuanya terbaca.'
-      : 'Mode satu per satu: scan terus, QR berikutnya otomatis masuk.';
-  } catch (e) {
-    scanner = null;
-    stopScan();
-    showToast(e && e.message === 'lib' ? 'Pustaka scan belum termuat (perlu internet). Ketik kode produk manual di bawah.' : 'Kamera tidak bisa dibuka. Izinkan akses kamera, atau ketik kode produk manual di bawah.');
-  }
-});
-function stopScan() {
-  if (scanner) { const sc = scanner; scanner = null; sc.stop(); }
-  document.getElementById('reader').style.display = 'none';
-  document.getElementById('btn-scan').textContent = 'Nyalakan kamera';
-  document.getElementById('scan-mode').textContent = '';
-}
 let manualSel = null; // produk yang dipilih lewat kode manual: { id, harga, edit }
 function idxKeranjang(id) { return cart.findIndex(c => c.id === id); }
 const qtyBaris = c => c.qty || 1;
@@ -1178,9 +1269,7 @@ function renderManualCard() {
   const ci = idxKeranjang(p.id);
   const harga = ci >= 0 ? cart[ci].harga : manualSel.harga;
   const q = manualSel.qty || 1;
-  const thumb = (p.foto && p.foto.indexOf('data:image/') === 0)
-    ? `<img src="${p.foto}" alt="" style="width:56px;height:56px;border-radius:12px;object-fit:cover;flex:none;">`
-    : productIconSVG(p.tipe, 0);
+  const thumb = `<div style="width:84px;flex:none;border-radius:10px;background:radial-gradient(circle at 50% 35%, #fff7f9, #f7dbe5 80%);line-height:0;">${gambarBaju(p)}</div>`;
   const inp = 'padding:8px 10px;border-radius:8px;border:1.5px solid var(--line);background:var(--bg);color:var(--ink);font:inherit;';
   box.innerHTML = `<div style="border:1.5px solid var(--brand);border-radius:12px;padding:12px;">
     <div style="display:flex;gap:10px;align-items:center;">${thumb}
@@ -1483,7 +1572,6 @@ function checkout() {
   document.getElementById('manual-code').value = '';
   document.getElementById('manual-code-preview').innerHTML = '';
   renderCart();
-  stopScan();
   renderReceipt(receipt);
   renderKatalog();
   renderSaldo();
@@ -1670,10 +1758,21 @@ function migrateProduk() {
 
 // ===== Pengaturan toko, pengguna & login =====
 const SETTINGS_KEY = 'nayla_thrift_settings_v1';
-let settings = { toko: "Nayla's Thrift", alamat: '', telp: '', users: [{ nama: 'Admin', pin: '1234', role: 'admin' }, { nama: 'Kasir 1', pin: '0000', role: 'kasir' }] };
+const USERS_DEFAULT = () => [{ nama: 'Admin', pin: '000', role: 'admin' }, { nama: 'Kasir', pin: '000', role: 'kasir' }];
+let settings = { ver: 2, toko: "Nayla's Thrift", alamat: '', telp: '', users: USERS_DEFAULT() };
 let currentUser = null;
 const TAB_ROLE = { admin: ['katalog', 'tambah', 'transaksi', 'riwayat', 'customer', 'laporan', 'pengaturan'], kasir: ['katalog', 'transaksi', 'riwayat', 'customer'] };
-function loadSettings() { try { const r = localStorage.getItem(SETTINGS_KEY); if (r) settings = { ...settings, ...JSON.parse(r) }; } catch (e) {} }
+function loadSettings() {
+  try {
+    const r = localStorage.getItem(SETTINGS_KEY);
+    if (r) {
+      const st = JSON.parse(r);
+      if (!st.ver || st.ver < 2) { st.users = USERS_DEFAULT(); st.ver = 2; } // akun lama diganti: hanya Admin dan Kasir, sandi 000
+      settings = { ...settings, ...st };
+      saveSettings();
+    }
+  } catch (e) {}
+}
 function saveSettings() { try { localStorage.setItem(SETTINGS_KEY, JSON.stringify(settings)); } catch (e) { showToast('Gagal menyimpan pengaturan'); } }
 function isAdmin() { return !!currentUser && currentUser.role === 'admin'; }
 function applyRole() {
@@ -1703,7 +1802,7 @@ document.getElementById('login-pin').addEventListener('keydown', e => { if (e.ke
 document.getElementById('btn-logout').addEventListener('click', () => {
   currentUser = null;
   try { sessionStorage.removeItem('nayla_session'); } catch (e) {}
-  stopScan(); cart = []; renderCart(); showLogin();
+  cart = []; renderCart(); showLogin();
 });
 function bootLogin() {
   const qs = new URLSearchParams(location.search);
@@ -1731,7 +1830,7 @@ function renderPengaturan() {
   document.getElementById('st-nama').value = settings.toko || '';
   document.getElementById('st-alamat').value = settings.alamat || '';
   document.getElementById('st-telp').value = settings.telp || '';
-  document.getElementById('user-list').innerHTML = settings.users.map((u, i) => `<div class="cart-item"><span>${escapeHtml(u.nama)} · ${u.role === 'admin' ? 'Admin' : 'Kasir'}</span>${currentUser && u.nama === currentUser.nama ? '<span class="hint" style="margin:0;">(kamu)</span>' : `<button class="btn ghost small" onclick="hapusUser(${i})">Hapus</button>`}</div>`).join('');
+  document.getElementById('user-list').innerHTML = settings.users.map(u => `<div class="cart-item"><span>${escapeHtml(u.nama)} · ${u.role === 'admin' ? 'Admin' : 'Kasir'}</span>${currentUser && u.nama === currentUser.nama ? '<span class="hint" style="margin:0;">(kamu)</span>' : ''}</div>`).join('');
 }
 document.getElementById('btn-simpan-toko').addEventListener('click', () => {
   settings.toko = document.getElementById('st-nama').value.trim() || "Nayla's Thrift";
@@ -1740,31 +1839,9 @@ document.getElementById('btn-simpan-toko').addEventListener('click', () => {
   saveSettings();
   showToast('Data toko disimpan');
 });
-document.getElementById('btn-tambah-user').addEventListener('click', () => {
-  const nama = document.getElementById('u-nama').value.trim();
-  const pin = document.getElementById('u-pin').value.trim();
-  const role = document.getElementById('u-role').value;
-  if (!nama) { showToast('Isi nama pengguna'); return; }
-  if (!/^\d{4,8}$/.test(pin)) { showToast('PIN harus 4–8 angka'); return; }
-  if (settings.users.some(u => u.nama.toLowerCase() === nama.toLowerCase())) { showToast('Nama sudah dipakai'); return; }
-  settings.users.push({ nama, pin, role });
-  saveSettings();
-  document.getElementById('u-nama').value = '';
-  document.getElementById('u-pin').value = '';
-  renderPengaturan();
-  showToast('Pengguna ditambahkan');
-});
-function hapusUser(i) {
-  const u = settings.users[i];
-  if (!u || (currentUser && u.nama === currentUser.nama)) return;
-  if (u.role === 'admin' && settings.users.filter(x => x.role === 'admin').length <= 1) { showToast('Minimal harus ada satu Admin'); return; }
-  settings.users.splice(i, 1);
-  saveSettings();
-  renderPengaturan();
-}
 document.getElementById('btn-ganti-pin').addEventListener('click', () => {
   const pin = document.getElementById('pin-baru').value.trim();
-  if (!/^\d{4,8}$/.test(pin)) { showToast('PIN harus 4–8 angka'); return; }
+  if (!/^\d{3,8}$/.test(pin)) { showToast('PIN harus 3–8 angka'); return; }
   currentUser.pin = pin;
   saveSettings();
   document.getElementById('pin-baru').value = '';
